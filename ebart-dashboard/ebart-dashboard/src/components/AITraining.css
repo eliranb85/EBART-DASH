@@ -1,0 +1,185 @@
+.ai-training-container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.training-form {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.capability-category {
+  margin-bottom: 2rem;
+}
+
+.capability-category:last-child {
+  margin-bottom: 0;
+}
+
+.category-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid var(--border-color);
+}
+
+.capabilities-table,
+.custom-examples-table {
+  overflow-x: auto;
+  margin-top: 1rem;
+}
+
+.capabilities-table table,
+.custom-examples-table table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--bg-primary);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.capabilities-table thead,
+.custom-examples-table thead {
+  background: var(--bg-hover);
+}
+
+.capabilities-table th,
+.custom-examples-table th {
+  padding: 1rem;
+  text-align: right;
+  font-weight: 600;
+  color: var(--text-primary);
+  border-bottom: 2px solid var(--border-color);
+}
+
+.capabilities-table td,
+.custom-examples-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+
+.capabilities-table tbody tr:hover,
+.custom-examples-table tbody tr:hover {
+  background: var(--bg-hover);
+}
+
+.capabilities-table tbody tr:last-child td,
+.custom-examples-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.input-cell {
+  font-family: 'Courier New', monospace;
+  direction: rtl;
+}
+
+.input-cell code {
+  background: var(--bg-hover);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  color: var(--accent-color);
+  font-size: 0.9rem;
+  direction: rtl;
+  display: inline-block;
+}
+
+.action-cell {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.actions-cell {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 0.5rem;
+  margin: 0 0.25rem;
+  border-radius: 4px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.btn-icon:hover {
+  background: var(--bg-hover);
+  transform: scale(1.1);
+}
+
+.btn-icon:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 768px) {
+  .capabilities-table,
+  .custom-examples-table {
+    font-size: 0.9rem;
+  }
+
+  .capabilities-table th,
+  .capabilities-table td,
+  .custom-examples-table th,
+  .custom-examples-table td {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+}
+

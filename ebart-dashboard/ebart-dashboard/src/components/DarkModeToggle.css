@@ -1,0 +1,113 @@
+.dark-mode-toggle-container {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  margin-left: 0;
+}
+
+.dark-mode-switch {
+  position: relative;
+  display: inline-block;
+  width: 64px;
+  height: 34px;
+  cursor: pointer;
+}
+
+.dark-mode-checkbox {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.dark-mode-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transition: 0.4s;
+  border-radius: 34px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dark-mode-slider:before {
+  position: absolute;
+  content: "";
+  height: 26px;
+  width: 26px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.4s;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dark-mode-icon {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 16px;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.dark-mode-icon:first-child {
+  right: 8px;
+  opacity: 0;
+}
+
+.dark-mode-icon:last-child {
+  left: 8px;
+  opacity: 1;
+}
+
+.dark-mode-checkbox:checked + .dark-mode-slider {
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e1b4b 100%);
+}
+
+.dark-mode-checkbox:checked + .dark-mode-slider:before {
+  transform: translateX(30px);
+}
+
+.dark-mode-checkbox:checked + .dark-mode-slider .dark-mode-icon:first-child {
+  opacity: 1;
+}
+
+.dark-mode-checkbox:checked + .dark-mode-slider .dark-mode-icon:last-child {
+  opacity: 0;
+}
+
+.dark-mode-switch:hover .dark-mode-slider {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.dark-mode-switch:hover .dark-mode-slider:before {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  .dark-mode-switch {
+    width: 56px;
+    height: 30px;
+  }
+  
+  .dark-mode-slider:before {
+    height: 22px;
+    width: 22px;
+  }
+  
+  .dark-mode-checkbox:checked + .dark-mode-slider:before {
+    transform: translateX(26px);
+  }
+  
+  .dark-mode-icon {
+    font-size: 14px;
+  }
+}
+
