@@ -16,6 +16,10 @@ import InstagramFeed from './components/InstagramFeed';
 import ImageGenerator from './components/ImageGenerator';
 import ImageAnalyzer from './components/ImageAnalyzer';
 import PasswordManager from './components/PasswordManager';
+import ArtworkAnalyzer from './components/ArtworkAnalyzer';
+import MuseumSearch from './components/MuseumSearch';
+import WebScraper from './components/WebScraper';
+import GoogleStorage from './components/GoogleStorage';
 import MegaMenu from './components/MegaMenu';
 import DarkModeToggle from './components/DarkModeToggle';
 import './App.css';
@@ -740,6 +744,26 @@ function App() {
           <div className="card" style={{ padding: 0 }}>
             <PasswordManager />
           </div>
+        </div>
+
+        {/* Artwork Analyzer Tab */}
+        <div className={`tab-panel ${activeTab === 'artwork-analyzer' ? 'active' : ''}`}>
+          <ArtworkAnalyzer />
+        </div>
+
+        {/* Museum Search Tab */}
+        <div className={`tab-panel ${activeTab === 'museum-search' ? 'active' : ''}`}>
+          <MuseumSearch />
+        </div>
+
+        {/* Web Scraper Tab */}
+        <div className={`tab-panel ${activeTab === 'web-scraper' ? 'active' : ''}`}>
+          <WebScraper />
+        </div>
+
+        {/* Google Storage Tab */}
+        <div className={`tab-panel ${activeTab === 'google-storage' ? 'active' : ''}`}>
+          <GoogleStorage />
         </div>
       </div>
     </div>

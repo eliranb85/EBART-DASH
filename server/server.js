@@ -15,6 +15,9 @@ console.log('  WP_PASSWORD:', process.env.WP_PASSWORD ? `SET (length: ${process.
 console.log('  WP_JWT_TOKEN:', process.env.WP_JWT_TOKEN ? 'SET' : 'NOT SET');
 console.log('  JWT_TOKEN:', process.env.JWT_TOKEN ? 'SET' : 'NOT SET');
 console.log('  MONGO_URI:', process.env.MONGO_URI ? 'SET' : 'NOT SET');
+console.log('  GOOGLE_VISION_API_KEY:', process.env.GOOGLE_VISION_API_KEY ? 'SET' : 'NOT SET');
+console.log('  OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'SET' : 'NOT SET');
+console.log('  artCollectionApi:', process.env.artCollectionApi ? 'SET' : 'NOT SET');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,7 +29,9 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json());
+// הגדלת מגבלת גודל הבקשה עבור העלאת תמונות (50MB)
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // ✅ התחברות ל-MongoDB
 mongoose.connect(process.env.MONGO_URI, {
@@ -87,6 +92,19 @@ try {
   console.error('❌ Stack:', err.stack);
   imageGeneratorRoute = null;
 }
+let artCollectionRoute;
+try {
+  artCollectionRoute = require('./routes/art-collection');
+  console.log('✅ Art Collection route loaded:', typeof artCollectionRoute);
+  if (typeof artCollectionRoute !== 'function' && typeof artCollectionRoute !== 'object') {
+    console.error('❌ Art Collection route is not a valid Express router');
+    artCollectionRoute = null;
+  }
+} catch (err) {
+  console.error('❌ Error loading art-collection route:', err.message);
+  console.error('❌ Stack:', err.stack);
+  artCollectionRoute = null;
+}
 console.log('✅ Events route loaded:', typeof eventsRoute);
 app.use('/api/audit', auditRoutes);
 
@@ -123,6 +141,73 @@ if (imageGeneratorRoute) {
   console.log('✅ Image Generator route registered at /api/generate-image');
 } else {
   console.warn('⚠️ Image Generator route not registered - check for errors above');
+}
+if (artCollectionRoute) {
+  app.use('/api/art-collection', artCollectionRoute); // 🆕 ניתוב ל-Art Collection API
+  console.log('✅ Art Collection route registered at /api/art-collection');
+} else {
+  console.warn('⚠️ Art Collection route not registered - check for errors above');
+}
+const analyzeAndPriceRoute = require('./routes/analyze-and-price');
+app.use('/api/analyze-and-price', analyzeAndPriceRoute); // 🆕 ניתוב לניתוח והערכת מחיר
+console.log('✅ Analyze and Price route registered at /api/analyze-and-price');
+let museumSearchRoute;
+try {
+  museumSearchRoute = require('./routes/museum-search');
+  if (museumSearchRoute) {
+    app.use('/api/museum-search', museumSearchRoute); // 🆕 ניתוב לחיפוש במוזיאונים חינמיים
+    console.log('✅ Museum Search route registered at /api/museum-search');
+  } else {
+    console.error('❌ Museum Search route failed to load - route is null');
+  }
+} catch (error) {
+  console.error('❌ CRITICAL: Museum Search route failed to load!');
+  console.error('❌ Error:', error.message);
+  console.error('❌ Stack:', error.stack);
+}
+let scrapingRoute;
+try {
+  scrapingRoute = require('./routes/scraping');
+  if (scrapingRoute) {
+    app.use('/api/scraping', scrapingRoute); // 🆕 ניתוב ל-Web Scraping
+    console.log('✅ Web Scraping route registered at /api/scraping');
+  } else {
+    console.error('❌ Web Scraping route failed to load - route is null');
+  }
+} catch (error) {
+  console.error('❌ CRITICAL: Web Scraping route failed to load!');
+  console.error('❌ Error:', error.message);
+  console.error('❌ Stack:', error.stack);
+}
+let googleStorageRoute;
+try {
+  googleStorageRoute = require('./routes/google-storage');
+  if (googleStorageRoute) {
+    app.use('/api/google-storage', googleStorageRoute); // 🆕 ניתוב ל-Google Cloud Storage
+    console.log('✅ Google Cloud Storage route registered at /api/google-storage');
+  } else {
+    console.error('❌ Google Storage route failed to load - route is null');
+  }
+} catch (error) {
+  console.error('❌ CRITICAL: Google Storage route failed to load!');
+  console.error('❌ Error:', error.message);
+  console.error('❌ Stack:', error.stack);
+}
+
+// 🎨 ניתוב ליצירת שמות אוטומטיים ליצירות (Gemini AI)
+let artworkTitleGeneratorRoute;
+try {
+  artworkTitleGeneratorRoute = require('./routes/artwork-title-generator');
+  if (artworkTitleGeneratorRoute) {
+    app.use('/api/artwork-titles', artworkTitleGeneratorRoute);
+    console.log('✅ Artwork Title Generator route registered at /api/artwork-titles');
+  } else {
+    console.error('❌ Artwork Title Generator route failed to load - route is null');
+  }
+} catch (error) {
+  console.error('❌ CRITICAL: Artwork Title Generator route failed to load!');
+  console.error('❌ Error:', error.message);
+  console.error('❌ Stack:', error.stack);
 }
 
 // Debug: בדיקה שהנתיבים נטענו

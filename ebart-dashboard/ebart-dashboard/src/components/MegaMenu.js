@@ -21,7 +21,11 @@ const MegaMenu = ({ activeTab, setActiveTab, artworksCount = 0 }) => {
         { id: 'artworks', label: `יצירות (${artworksCount})`, icon: '🖼️' },
         { id: 'new', label: 'יצירה חדשה', icon: '➕' },
         { id: 'categories', label: 'קטגוריות', icon: '📁' },
-        { id: 'sync', label: 'סנכרון', icon: '🔄' }
+        { id: 'sync', label: 'סנכרון', icon: '🔄' },
+        { id: 'artwork-analyzer', label: 'ניתוח והערכת מחיר', icon: '🔍' },
+        { id: 'museum-search', label: 'חיפוש במוזיאונים', icon: '🏛️' },
+        { id: 'web-scraper', label: 'Web Scraping', icon: '🕷️' },
+        { id: 'google-storage', label: 'אחסון בענן', icon: '☁️' }
       ]
     },
     {

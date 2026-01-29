@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { generateTitles } from '../services/artworkTitleService';
 
 function NewArtworkForm({ onCreated }) {
   const [title, setTitle] = useState('');
@@ -13,6 +14,11 @@ function NewArtworkForm({ onCreated }) {
   const [preview, setPreview] = useState(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // 🎨 מצב ליצירת שמות אוטומטיים
+  const [suggestedTitles, setSuggestedTitles] = useState([]);
+  const [generatingTitles, setGeneratingTitles] = useState(false);
+  const [showTitleSuggestions, setShowTitleSuggestions] = useState(false);
 
   // meta fields
   const [height, setHeight] = useState('');
@@ -42,6 +48,58 @@ function NewArtworkForm({ onCreated }) {
     }
     fetchCategories();
   }, []);
+
+  // 🎨 יצירת שמות אוטומטיים
+  const handleGenerateTitles = async () => {
+    setGeneratingTitles(true);
+    setSuggestedTitles([]);
+    
+    try {
+      // הכנת נתוני היצירה ליצירת שמות
+      const artworkData = {
+        title: title || 'ללא כותרת',
+        description: excerpt || description,
+        type: medium,
+        price: price,
+        emotion: quote
+      };
+      
+      // 🖼️ המרת התמונה ל-base64 אם קיימת
+      let imageBase64 = null;
+      if (image) {
+        imageBase64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(image);
+        });
+        console.log('🖼️ תמונה הומרה ל-base64');
+      }
+      
+      console.log('🎨 מבקש שמות ליצירה:', artworkData);
+      console.log('🖼️ כולל ניתוח תמונה:', !!imageBase64);
+      
+      const result = await generateTitles(artworkData, imageBase64);
+      
+      if (result.success && result.titles) {
+        setSuggestedTitles(result.titles);
+        setShowTitleSuggestions(true);
+        setMessage(
+          imageBase64 
+            ? '✅ נוצרו ' + result.titles.length + ' הצעות לשם על פי התמונה!' 
+            : '✅ נוצרו ' + result.titles.length + ' הצעות לשם!'
+        );
+      } else {
+        setMessage('⚠️ לא התקבלו הצעות לשם');
+      }
+      
+    } catch (error) {
+      console.error('❌ שגיאה ביצירת שמות:', error);
+      setMessage('❌ שגיאה: ' + error.message);
+    } finally {
+      setGeneratingTitles(false);
+    }
+  };
 
   const handleCreate = async (e) => {
     e.preventDefault();
@@ -179,7 +237,99 @@ function NewArtworkForm({ onCreated }) {
 
       <div className="form-group">
         <label className="form-label">כותרת *</label>
-        <input className="form-input" value={title} onChange={e => setTitle(e.target.value)} required />
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <input 
+            className="form-input" 
+            style={{ flex: 1 }}
+            value={title} 
+            onChange={e => setTitle(e.target.value)} 
+            required 
+          />
+          <button
+            type="button"
+            onClick={handleGenerateTitles}
+            disabled={generatingTitles}
+            style={{
+              padding: '0.5rem 1rem',
+              backgroundColor: '#8b5cf6',
+              color: 'white',
+              border: 'none',
+              borderRadius: '4px',
+              cursor: generatingTitles ? 'not-allowed' : 'pointer',
+              whiteSpace: 'nowrap',
+              fontSize: '0.9rem',
+              opacity: generatingTitles ? 0.6 : 1
+            }}
+          >
+            {generatingTitles ? '🔄 מייצר...' : '🎨 הצע שמות'}
+          </button>
+        </div>
+        
+        {/* 📋 הצעות שמות */}
+        {showTitleSuggestions && suggestedTitles.length > 0 && (
+          <div style={{
+            marginTop: '0.5rem',
+            padding: '1rem',
+            backgroundColor: '#f3e8ff',
+            borderRadius: '8px',
+            border: '2px solid #8b5cf6'
+          }}>
+            <div style={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center',
+              marginBottom: '0.5rem'
+            }}>
+              <strong style={{ color: '#6b21a8' }}>הצעות לשם:</strong>
+              <button
+                type="button"
+                onClick={() => setShowTitleSuggestions(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  fontSize: '1.2rem',
+                  cursor: 'pointer',
+                  color: '#6b21a8'
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {suggestedTitles.map((suggestedTitle, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  onClick={() => {
+                    setTitle(suggestedTitle);
+                    setShowTitleSuggestions(false);
+                    setMessage('✅ נבחר השם: ' + suggestedTitle);
+                  }}
+                  style={{
+                    padding: '0.75rem',
+                    backgroundColor: 'white',
+                    border: '1px solid #c4b5fd',
+                    borderRadius: '4px',
+                    cursor: 'pointer',
+                    textAlign: 'right',
+                    transition: 'all 0.2s',
+                    color: '#1f2937'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.target.style.backgroundColor = '#e9d5ff';
+                    e.target.style.borderColor = '#8b5cf6';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.target.style.backgroundColor = 'white';
+                    e.target.style.borderColor = '#c4b5fd';
+                  }}
+                >
+                  {suggestedTitle}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="form-group">

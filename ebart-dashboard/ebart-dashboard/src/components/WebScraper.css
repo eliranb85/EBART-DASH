@@ -1,0 +1,90 @@
+.web-scraper {
+  width: 100%;
+}
+
+.scraper-form {
+  margin-bottom: 1.5rem;
+}
+
+.scraper-form .form-group {
+  margin-bottom: 1.5rem;
+}
+
+.scraper-form .form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.scraper-form .form-input,
+.scraper-form .form-select,
+.scraper-form .form-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.95rem;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: all var(--transition-base);
+  font-family: inherit;
+}
+
+.scraper-form .form-textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.scraper-form .form-input:focus,
+.scraper-form .form-select:focus,
+.scraper-form .form-textarea:focus {
+  outline: none;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(var(--accent-color-rgb), 0.1);
+}
+
+.scraper-results {
+  margin-top: 2rem;
+}
+
+.scraper-results h3 {
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+  font-size: 1.2rem;
+}
+
+.result-card {
+  padding: 1.5rem;
+  background: var(--bg-hover);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  margin-top: 1rem;
+}
+
+.result-card pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  color: var(--accent-color);
+  cursor: pointer;
+  text-decoration: underline;
+  font-size: inherit;
+  padding: 0;
+}
+
+.btn-link:hover {
+  color: var(--accent-color-hover);
+}
+
+@media (max-width: 768px) {
+  .scraper-form .form-group {
+    margin-bottom: 1rem;
+  }
+}
