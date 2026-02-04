@@ -4,8 +4,13 @@ const axios = require('axios');
 const multer = require('multer');
 const FormData = require('form-data');
 const fs = require('fs');
+const path = require('path');
 
-const upload = multer({ dest: 'uploads/' });
+const uploadDir = process.env.UPLOAD_DIR || path.join(__dirname, '..', 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+const upload = multer({ dest: uploadDir });
 
 const { getValidToken } = require('../utils/tokenManager');
 

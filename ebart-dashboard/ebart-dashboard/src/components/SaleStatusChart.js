@@ -19,7 +19,7 @@ function SaleStatusChart({ artworks }) {
   const data = Object.entries(counts).map(([name, value]) => ({ name, value }));
 
   return (
-    <div style={{ marginBottom: '2rem', padding: '1rem', background: '#fff', borderRadius: '8px' }}>
+    <div className="sale-status-chart-inner" style={{ marginBottom: '2rem', padding: '1rem', borderRadius: '8px' }}>
       <h3>🧩 פילוח לפי סטטוס מכירה</h3>
       <ResponsiveContainer width="100%" height={300}>
         <PieChart>

@@ -1,0 +1,62 @@
+{
+  "name": "ebart-management",
+  "version": "1.0.0",
+  "description": "eBart Art Management - Desktop App",
+  "main": "electron/main.js",
+  "author": "eBart",
+  "license": "ISC",
+  "scripts": {
+    "install:all": "npm install && cd server && npm install && cd ../ebart-dashboard/ebart-dashboard && npm install",
+    "build:react": "cd ebart-dashboard/ebart-dashboard && npm run build",
+    "electron": "electron .",
+    "electron:dev": "cross-env ELECTRON_DEV=1 electron .",
+    "electron:build": "npm run build:react && cd server && npm install --production && cd .. && electron-builder",
+    "electron:build:win": "npm run build:react && cd server && npm install --production && cd .. && electron-builder --win",
+    "electron:pack": "npm run build:react && electron-builder --dir"
+  },
+  "devDependencies": {
+    "cross-env": "^7.0.3",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1"
+  },
+  "build": {
+    "appId": "com.ebart.management",
+    "productName": "eBart Art Management",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "package.json",
+      "electron/**/*",
+      "node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "server",
+        "to": "server",
+        "filter": ["**/*", "!keys/**", "!.env", "!.env.*"]
+      },
+      {
+        "from": "ebart-dashboard/ebart-dashboard/build",
+        "to": "app-build"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "ebart-dashboard/ebart-dashboard/public/logo512.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "eBart Art Management",
+      "installerLanguages": ["en-US"],
+      "language": "1033"
+    }
+  }
+}

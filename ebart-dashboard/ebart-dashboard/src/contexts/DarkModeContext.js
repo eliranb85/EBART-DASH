@@ -11,10 +11,11 @@ export const useDarkMode = () => {
 };
 
 export const DarkModeProvider = ({ children }) => {
-  // טעינת העדפה מ-localStorage או ברירת מחדל false
+  // טעינת העדפה מ-localStorage או ברירת מחדל true (מצב כהה)
   const [isDarkMode, setIsDarkMode] = useState(() => {
     const saved = localStorage.getItem('darkMode');
-    return saved ? JSON.parse(saved) : false;
+    if (saved === null) return true; // ברירת מחדל: מצב כהה
+    return JSON.parse(saved);
   });
 
   // שמירת העדפה ב-localStorage

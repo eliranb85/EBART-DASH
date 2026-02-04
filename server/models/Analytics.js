@@ -50,7 +50,7 @@ const AnalyticsSchema = new mongoose.Schema({
   // סוג הנתונים
   dataType: {
     type: String,
-    enum: ['view-time', 'artwork-stats', 'general-stats', 'top-artworks', 'shares'],
+    enum: ['view-time', 'artwork-stats', 'general-stats', 'top-artworks', 'shares', 'gallery-view', 'gallery-click'],
     required: true
   },
   

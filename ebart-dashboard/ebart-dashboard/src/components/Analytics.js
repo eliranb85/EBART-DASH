@@ -7,7 +7,7 @@ function Analytics({ artworks }) {
   const totalPrice = artworks.reduce((acc, art) => acc + (Number(art.price) || 0), 0);
 
   return (
-    <div style={{ marginBottom: '2rem', padding: '1rem', background: '#F5E6D3', borderRadius: '8px' }}>
+    <div className="analytics-inner" style={{ marginBottom: '2rem', padding: '1rem', borderRadius: '8px' }}>
       <h2>📊 נתוני אנליטיקה</h2>
       <p>סה״כ יצירות: <strong>{total}</strong></p>
       <p>🟢 זמינות למכירה: <strong>{available}</strong></p>

@@ -1,0 +1,159 @@
+/* Instagram Profile Card - Home page block */
+.instagram-profile-card {
+  --ipc-radius: var(--radius-xl, 12px);
+  --ipc-padding: var(--spacing-6, 1.5rem);
+  --ipc-gap: var(--spacing-4, 1rem);
+}
+
+.instagram-profile-card.home-profile-block {
+  margin-bottom: 1.5rem;
+}
+
+.instagram-profile-card__inner {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light, rgba(0, 0, 0, 0.08));
+  border-radius: var(--ipc-radius);
+  padding: var(--ipc-padding);
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.2s ease;
+}
+
+.instagram-profile-card__inner:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+.instagram-profile-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ipc-gap);
+  margin-bottom: var(--ipc-gap);
+}
+
+.instagram-profile-card__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.instagram-profile-card__edit-btn {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--crm-primary, var(--accent-color));
+  background: transparent;
+  border: 1px solid var(--crm-primary, var(--accent-color));
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.instagram-profile-card__edit-btn:hover {
+  background: var(--crm-primary, var(--accent-color));
+  color: white;
+}
+
+.instagram-profile-card__edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.instagram-profile-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.instagram-profile-card__form .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.instagram-profile-card__link-block {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.instagram-profile-card__link-block:hover .instagram-profile-card__username {
+  color: var(--crm-primary, var(--accent-color));
+}
+
+.instagram-profile-card__username {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.25rem;
+  transition: color 0.2s;
+}
+
+.instagram-profile-card__display-name {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.instagram-profile-card__stats {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.instagram-profile-card__stat-value {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-left: 0.25rem;
+}
+
+.instagram-profile-card__stat-label {
+  color: var(--text-secondary);
+}
+
+.instagram-profile-card__stat-sep {
+  opacity: 0.6;
+  margin: 0 0.15rem;
+}
+
+.instagram-profile-card__open-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--crm-primary, var(--accent-color));
+  text-decoration: none;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.instagram-profile-card__open-link:hover {
+  opacity: 0.85;
+  text-decoration: underline;
+}
+
+body.dark-mode .instagram-profile-card__inner {
+  border-color: var(--border-light);
+}
+
+body.dark-mode .instagram-profile-card__edit-btn {
+  color: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+body.dark-mode .instagram-profile-card__edit-btn:hover {
+  background: var(--accent-color);
+  color: var(--bg-card);
+}
+
+@media (max-width: 480px) {
+  .instagram-profile-card__form .form-row {
+    grid-template-columns: 1fr;
+  }
+}

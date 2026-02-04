@@ -139,16 +139,7 @@ const InstagramFeed = () => {
       {/* אםrame של אינסטגרם */}
       {instagramUsername ? (
         <div className="card">
-          <h3 style={{ marginBottom: '1rem' }}>📷 פיד אינסטגרם: @{instagramUsername}</h3>
-          
-          {/* הערה: אינסטגרם חוסם iframe בגלל X-Frame-Options */}
-          <div className="instagram-warning">
-            <p>
-              ⚠️ <strong>הערה:</strong> אינסטגרם חוסם הצגת פרופילים ב-iframe מסיבות אבטחה.
-              <br />
-              לחלופין, תוכל להשתמש ב-<a href={`https://www.instagram.com/${instagramUsername}/`} target="_blank" rel="noopener noreferrer">קישור ישיר לפרופיל</a> או להשתמש ב-Instagram Embed API.
-            </p>
-          </div>
+
 
           {/* ניסיון להציג iframe */}
           <div className="instagram-iframe-container">

@@ -16,15 +16,25 @@ console.log('  WP_JWT_TOKEN:', process.env.WP_JWT_TOKEN ? 'SET' : 'NOT SET');
 console.log('  JWT_TOKEN:', process.env.JWT_TOKEN ? 'SET' : 'NOT SET');
 console.log('  MONGO_URI:', process.env.MONGO_URI ? 'SET' : 'NOT SET');
 console.log('  GOOGLE_VISION_API_KEY:', process.env.GOOGLE_VISION_API_KEY ? 'SET' : 'NOT SET');
+console.log('  GOOGLE_MAPS_API_KEY:', process.env.GOOGLE_MAPS_API_KEY ? 'SET' : 'NOT SET');
 console.log('  OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'SET' : 'NOT SET');
 console.log('  artCollectionApi:', process.env.artCollectionApi ? 'SET' : 'NOT SET');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// CORS configuration - allow requests from React app
+// CORS configuration - allow requests from React app, Electron, and WordPress site
+const corsOrigins = [
+  'http://localhost:3000',
+  'http://localhost:3001',
+  'http://localhost:5000',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5000',
+  'https://ebartocp.com',
+  'http://ebartocp.com'
+];
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000'],
+  origin: corsOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
@@ -34,7 +44,8 @@ app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // ✅ התחברות ל-MongoDB
-mongoose.connect(process.env.MONGO_URI, {
+const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/ebart';
+mongoose.connect(mongoUri, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 }).then(() => {
@@ -50,6 +61,8 @@ const syncFromWpRoute = require('./routes/sync-from-wp');
 const auditRoutes = require('./routes/audit');
 const categoriesRoute = require('./routes/categories');
 const analyticsRoute = require('./routes/analytics');
+const localAnalyticsRoute = require('./routes/local-analytics'); // 🆕 Analytics מקומי
+console.log('✅ Local Analytics route loaded:', typeof localAnalyticsRoute);
 const tasksRoute = require('./routes/tasks');
 const eventsRoute = require('./routes/events');
 let passwordsRoute;
@@ -108,12 +121,25 @@ try {
 console.log('✅ Events route loaded:', typeof eventsRoute);
 app.use('/api/audit', auditRoutes);
 
+// 📍 Places (מיקומי גלריות) – לפני app.use('/api') כדי ש-/api/places/* ייטופל
+let placesRoute;
+try {
+  placesRoute = require('./routes/places');
+  if (placesRoute) {
+    app.use('/api/places', placesRoute);
+    console.log('✅ Places route registered at /api/places (geocode, galleries, autocomplete, details, saved-searches)');
+  }
+} catch (error) {
+  console.error('❌ Places route failed to load:', error.message);
+}
+
 app.use('/api', require('./routes/media-upload'));
 app.use('/api/artworks', artworksRoute);
 app.use('/api/artworks', syncToWpRoute); // 🆕 ניתוב לעדכון בוורדפרס
 app.use('/api/artworks', syncFromWpRoute); // 🆕 ניתוב לסנכרון מוורדפרס
 app.use('/api/categories', categoriesRoute); // 🆕 ניתוב לניהול קטגוריות
 app.use('/api/analytics', analyticsRoute); // 🆕 ניתוב לנתוני Analytics
+app.use('/api/local-analytics', localAnalyticsRoute); // 🆕 ניתוב לנתוני Analytics מקומיים
 app.use('/api/tasks', tasksRoute); // 🆕 ניתוב לניהול משימות
 app.use('/api/events', eventsRoute); // 🆕 ניתוב לניהול אירועים ולוח שנה
 if (passwordsRoute) {
@@ -210,6 +236,16 @@ try {
   console.error('❌ Stack:', error.stack);
 }
 
+// 🖥️ Serve React app when running inside Electron (SERVE_APP=1)
+if (process.env.SERVE_APP === '1') {
+  const buildPath = process.env.ELECTRON_APP_BUILD || path.join(__dirname, '..', 'ebart-dashboard', 'ebart-dashboard', 'build');
+  console.log('🖥️ Serving React app from:', buildPath);
+  app.use(express.static(buildPath));
+  app.get(/^\/(?!api)/, (req, res) => {
+    res.sendFile(path.join(buildPath, 'index.html'));
+  });
+}
+
 // Debug: בדיקה שהנתיבים נטענו
 console.log('✅ Routes loaded:');
 console.log('  - /api/artworks (GET, POST, PUT, DELETE)');
@@ -225,6 +261,16 @@ console.log('  - /api/analytics/stats (GET)');
 console.log('  - /api/analytics/top/view-time (GET)');
 console.log('  - /api/analytics/shares (GET)');
 console.log('  - /api/analytics/history (GET)');
+console.log('');
+console.log('📊 Local Analytics Routes (מערכת Analytics מקומית):');
+console.log('  - /api/local-analytics/stats (GET) - סטטיסטיקות כלליות');
+console.log('  - /api/local-analytics/top/view-time (GET) - יצירות הכי נצפות');
+console.log('  - /api/local-analytics/artwork/:id (GET) - נתוני יצירה ספציפית');
+console.log('  - /api/local-analytics/view-time (GET) - זמן צפייה לפי תאריכים');
+console.log('  - /api/local-analytics/shares (GET) - שיתופים');
+console.log('  - /api/local-analytics/track/view (POST) - רישום צפייה');
+console.log('  - /api/local-analytics/track/share (POST) - רישום שיתוף');
+console.log('  - /api/local-analytics/history (GET) - היסטוריה');
   console.log('  - /api/tasks (GET, POST, PUT, DELETE)');
   console.log('  - /api/tasks/:id/move (PUT)');
   console.log('  - /api/tasks/:id/comments (POST)');
@@ -235,45 +281,54 @@ console.log('  - /api/analytics/history (GET)');
   console.log('  - /api/generate-image (POST)');
   console.log('  - /api/passwords (GET, POST, PUT, DELETE) - 🔐 Secure password management');
   console.log('new server.js file');
-// ✅ הרצת השרת
-app.listen(PORT, () => {
-  console.log(`🚀 Server is running on http://localhost:${PORT}`);
-  console.log('\n📋 Available API Endpoints:');
-  console.log('  GET    /api/categories - Get all categories');
-  console.log('  GET    /api/categories/:id - Get category by ID');
-  console.log('  POST   /api/categories - Create new category');
-  console.log('  PUT    /api/categories/:id - Update category');
-  console.log('  DELETE /api/categories/:id - Delete category');
-  console.log('  GET    /api/tasks - Get all tasks');
-  console.log('  POST   /api/tasks - Create new task');
-  console.log('  PUT    /api/tasks/:id - Update task');
-  console.log('  PUT    /api/tasks/:id/move - Move task (drag & drop)');
-  console.log('  DELETE /api/tasks/:id - Delete task');
-  console.log('  POST   /api/tasks/:id/comments - Add comment to task');
-  console.log('  GET    /api/events - Get all events');
-  console.log('  GET    /api/events/calendar - Get events for calendar view');
-  console.log('  GET    /api/events/upcoming - Get upcoming events');
-  console.log('  POST   /api/events - Create new event');
-  console.log('  PUT    /api/events/:id - Update event');
-  console.log('  DELETE /api/events/:id - Delete event');
-  console.log('  POST   /api/generate-image - Generate image with Stable Diffusion');
-  console.log('  GET    /api/passwords/test - Test password route (always works)');
-  console.log('  GET    /api/passwords - Get all passwords (metadata only)');
-  console.log('  GET    /api/passwords/:id?decrypt=true - Get password with decrypted password');
-  console.log('  POST   /api/passwords - Create new password (encrypted)');
-  console.log('  PUT    /api/passwords/:id - Update password');
-  console.log('  DELETE /api/passwords/:id - Delete password');
-  console.log('  POST   /api/passwords/check-strength - Check password strength');
-  console.log('\n🔍 To test if password route is working, visit: http://localhost:' + PORT + '/api/passwords/test');
-  
-  // בדיקה אחרונה שה-routes נרשמו
-  if (passwordsRoute) {
-    console.log('\n✅ Password routes are registered and ready!');
-  } else {
-    console.error('\n❌ WARNING: Password routes are NOT registered!');
-    console.error('   Password management will not work until this is fixed.');
-  }
-});
+
+// ✅ הרצת השרת - רק כאשר מריצים את הקובץ ישירות (לא כאשר נטען מ-Electron)
+function startServer() {
+  return app.listen(PORT, () => {
+    console.log(`🚀 Server is running on http://localhost:${PORT}`);
+    console.log('\n📋 Available API Endpoints:');
+    console.log('  GET    /api/categories - Get all categories');
+    console.log('  GET    /api/categories/:id - Get category by ID');
+    console.log('  POST   /api/categories - Create new category');
+    console.log('  PUT    /api/categories/:id - Update category');
+    console.log('  DELETE /api/categories/:id - Delete category');
+    console.log('  GET    /api/tasks - Get all tasks');
+    console.log('  POST   /api/tasks - Create new task');
+    console.log('  PUT    /api/tasks/:id - Update task');
+    console.log('  PUT    /api/tasks/:id/move - Move task (drag & drop)');
+    console.log('  DELETE /api/tasks/:id - Delete task');
+    console.log('  POST   /api/tasks/:id/comments - Add comment to task');
+    console.log('  GET    /api/events - Get all events');
+    console.log('  GET    /api/events/calendar - Get events for calendar view');
+    console.log('  GET    /api/events/upcoming - Get upcoming events');
+    console.log('  POST   /api/events - Create new event');
+    console.log('  PUT    /api/events/:id - Update event');
+    console.log('  DELETE /api/events/:id - Delete event');
+    console.log('  POST   /api/generate-image - Generate image with Stable Diffusion');
+    console.log('  GET    /api/passwords/test - Test password route (always works)');
+    console.log('  GET    /api/passwords - Get all passwords (metadata only)');
+    console.log('  GET    /api/passwords/:id?decrypt=true - Get password with decrypted password');
+    console.log('  POST   /api/passwords - Create new password (encrypted)');
+    console.log('  PUT    /api/passwords/:id - Update password');
+    console.log('  DELETE /api/passwords/:id - Delete password');
+    console.log('  POST   /api/passwords/check-strength - Check password strength');
+    console.log('\n🔍 To test if password route is working, visit: http://localhost:' + PORT + '/api/passwords/test');
+    
+    if (passwordsRoute) {
+      console.log('\n✅ Password routes are registered and ready!');
+    } else {
+      console.error('\n❌ WARNING: Password routes are NOT registered!');
+      console.error('   Password management will not work until this is fixed.');
+    }
+  });
+}
+
+// When run directly: node server.js
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = { app, startServer };
 
 // ✅ Error handling middleware - handle all errors
 app.use((err, req, res, next) => {

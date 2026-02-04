@@ -13,16 +13,20 @@ import AIChat from './components/AIChat';
 import AIChatReasoning from './components/AIChatReasoning';
 import AITraining from './components/AITraining';
 import InstagramFeed from './components/InstagramFeed';
+import InstagramProfileCard from './components/InstagramProfileCard';
 import ImageGenerator from './components/ImageGenerator';
 import ImageAnalyzer from './components/ImageAnalyzer';
 import PasswordManager from './components/PasswordManager';
 import ArtworkAnalyzer from './components/ArtworkAnalyzer';
 import MuseumSearch from './components/MuseumSearch';
+import GalleryLocations from './components/GalleryLocations';
 import WebScraper from './components/WebScraper';
 import GoogleStorage from './components/GoogleStorage';
-import MegaMenu from './components/MegaMenu';
+import UsefulLinks from './components/UsefulLinks';
+import CRMSidebar from './components/CRMSidebar';
 import DarkModeToggle from './components/DarkModeToggle';
 import './App.css';
+import './components/SharedStyles.css';
 
 function App() {
   const [artworks, setArtworks] = useState([]);
@@ -31,6 +35,7 @@ function App() {
   const [syncStatus, setSyncStatus] = useState('');
   const [isSyncing, setIsSyncing] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   
   // חיפוש וסינון
   const [searchQuery, setSearchQuery] = useState('');
@@ -184,6 +189,31 @@ function App() {
     }
   };
 
+  const pageTitles = {
+    dashboard: 'דף בית',
+    artworks: 'יצירות',
+    new: 'יצירה חדשה',
+    sync: 'סנכרון מוורדפרס',
+    categories: 'קטגוריות',
+    analytics: 'Analytics',
+    tasks: 'משימות',
+    calendar: 'לוח שנה',
+    ai: 'AI Assistant',
+    'ai-reasoning': 'AI Reasoning',
+    'ai-training': 'AI Training',
+    'image-generator': 'Image Generator',
+    'image-analyzer': 'Image Analyzer',
+    instagram: 'אינסטגרם',
+    passwords: 'ניהול ססמאות',
+    'artwork-analyzer': 'ניתוח והערכת מחיר',
+    'museum-search': 'חיפוש במוזיאונים',
+    'gallery-locations': 'מיקומי גלריות',
+    'web-scraper': 'Web Scraping',
+    'google-storage': 'אחסון בענן',
+    'useful-links': 'לינקים שימושיים'
+  };
+  const currentPageTitle = pageTitles[activeTab] || activeTab;
+
   const showSuccessNotification = React.useCallback((message) => {
     console.log('🎉 showSuccessNotification נקרא עם:', message);
     console.log('📢 מציב successMessage ל:', message);
@@ -231,80 +261,58 @@ function App() {
   };
 
   return (
-    <div className="app-container">
-      <div className="app-header">
-        <div className="header-content">
-          <div className="logo-container">
-            <img 
-              src="https://ebartocp.com/wp-content/uploads/2025/12/Gemini_Generated_Image_2c0rma2c0rma2c0r-scaled.webp" 
-              alt="EB ART Logo" 
-              className="logo"
-              onError={(e) => {
-                // Silently handle image loading errors to prevent Script error
-                e.target.style.display = 'none';
-              }}
-            />
+    <div className="crm-app">
+      <header className="crm-topbar">
+        <div className="crm-topbar__left">
+          <button
+            type="button"
+            className="crm-topbar__menu-btn"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="תפריט"
+            aria-expanded={mobileMenuOpen}
+          >
+            <span className="crm-topbar__menu-icon" aria-hidden="true">☰</span>
+          </button>
+          <img
+            src="https://ebartocp.com/wp-content/uploads/2025/12/Gemini_Generated_Image_2c0rma2c0rma2c0r-scaled.webp"
+            alt="EB Art"
+            className="crm-topbar__logo"
+            onError={(e) => { e.target.style.display = 'none'; }}
+          />
+          <div className="crm-topbar__title">
+            <h1 className="crm-topbar__heading">ניהול יצירות</h1>
+            <span className="crm-topbar__subtitle">Artwork Management</span>
           </div>
-          <div className="header-text">
-            <h1>ניהול יצירות</h1>
-            <p className="header-subtitle">Artwork Management System</p>
-          </div>
+        </div>
+        <div className="crm-topbar__right">
           <DarkModeToggle />
         </div>
-      </div>
+      </header>
 
-      <MegaMenu 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab}
-        artworksCount={filteredArtworks.length}
-      />
+      <div className="crm-body">
+        <div
+          className={`crm-sidebar-backdrop ${mobileMenuOpen ? 'crm-sidebar-backdrop--open' : ''}`}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+        <CRMSidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          artworksCount={filteredArtworks.length}
+          mobileOpen={mobileMenuOpen}
+          onMobileClose={() => setMobileMenuOpen(false)}
+        />
+        <main className="crm-main">
 
       {/* Success Notification */}
       {successMessage && (
-        <>
-          <div 
-            id="success-notification"
-            style={{
-              position: 'fixed',
-              top: '20px',
-              right: '20px',
-              background: '#FF8C69',
-              color: 'white',
-              padding: '1rem 1.5rem',
-              borderRadius: '8px',
-              boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-              zIndex: 99999,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              animation: 'slideIn 0.3s ease',
-              fontSize: '0.95rem',
-              fontWeight: '500',
-              maxWidth: '400px',
-              minWidth: '300px',
-              border: '2px solid #FF7A50'
-            }}
-          >
-            <span style={{ fontSize: '1.5rem' }}>✅</span>
-            <span>{successMessage}</span>
-          </div>
-          <div 
-            style={{
-              position: 'fixed',
-              top: '20px',
-              left: '20px',
-              background: '#4A5568',
-              color: 'white',
-              padding: '0.75rem 1rem',
-              borderRadius: '6px',
-              zIndex: 99999,
-              fontSize: '0.85rem',
-              fontWeight: '500'
-            }}
-          >
-            ✅ עדכון הצליח!
-          </div>
-        </>
+        <div 
+          id="success-notification"
+          className="crm-toast crm-toast--success"
+        >
+          <span className="crm-toast__icon">✓</span>
+          <span>{successMessage}</span>
+        </div>
       )}
       
       {/* Debug - רק לפיתוח */}
@@ -324,9 +332,15 @@ function App() {
         </div>
       )}
 
-      <div className="tab-content">
-        {/* Dashboard Tab */}
+      <div className="tab-content crm-main-content">
+        <header className="crm-page-header">
+
+        </header>
+        {/* Dashboard Tab - דף בית */}
         <div className={`tab-panel ${activeTab === 'dashboard' ? 'active' : ''}`}>
+          <section className="home-page" aria-label="דף בית">
+            <InstagramProfileCard />
+          </section>
           <div className="card">
             <div className="card-header">
               <h2 className="card-title">📊 סטטיסטיקות</h2>
@@ -521,7 +535,7 @@ function App() {
                     </tr>
                     <tr className="filter-row">
                       <th colSpan="3" style={{ textAlign: 'right', paddingRight: '1rem' }}>
-                        <div style={{ fontSize: '0.75rem', color: '#8B6F47', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <div className="table-filter-section-label">
                           🔍 סינון מהיר
                         </div>
                       </th>
@@ -756,6 +770,11 @@ function App() {
           <MuseumSearch />
         </div>
 
+        {/* Gallery Locations Tab */}
+        <div className={`tab-panel ${activeTab === 'gallery-locations' ? 'active' : ''}`}>
+          <GalleryLocations />
+        </div>
+
         {/* Web Scraper Tab */}
         <div className={`tab-panel ${activeTab === 'web-scraper' ? 'active' : ''}`}>
           <WebScraper />
@@ -765,6 +784,13 @@ function App() {
         <div className={`tab-panel ${activeTab === 'google-storage' ? 'active' : ''}`}>
           <GoogleStorage />
         </div>
+
+        {/* Useful Links Tab */}
+        <div className={`tab-panel ${activeTab === 'useful-links' ? 'active' : ''}`}>
+          <UsefulLinks />
+        </div>
+      </div>
+        </main>
       </div>
     </div>
   );

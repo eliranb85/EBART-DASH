@@ -27,8 +27,8 @@ function AnalyticsDashboard() {
     try {
       setLoading(true);
       setMessage('');
-      console.log('📥 טוען סטטיסטיקות כלליות...');
-      const response = await axios.get(`${API_BASE}/api/analytics/stats`);
+      console.log('📥 טוען סטטיסטיקות כלליות מהמערכת המקומית...');
+      const response = await axios.get(`${API_BASE}/api/local-analytics/stats`);
       console.log('📊 נתונים שהתקבלו:', response.data);
       console.log('📊 סוג הנתונים:', typeof response.data);
       console.log('📊 מפתחות:', Object.keys(response.data || {}));
@@ -36,7 +36,7 @@ function AnalyticsDashboard() {
       const data = response.data?.data || response.data;
       console.log('📊 נתונים מעובדים:', data);
       setGeneralStats(data);
-      setMessage('✅ נתונים נטענו בהצלחה');
+      setMessage('✅ נתונים נטענו בהצלחה מהמערכת המקומית');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       console.error('❌ שגיאה בטעינת סטטיסטיקות:', err);
@@ -52,8 +52,8 @@ function AnalyticsDashboard() {
     try {
       setLoading(true);
       setMessage('');
-      console.log('📥 טוען יצירות הכי נצפות...');
-      const response = await axios.get(`${API_BASE}/api/analytics/top/view-time?limit=${topLimit}`);
+      console.log('📥 טוען יצירות הכי נצפות מהמערכת המקומית...');
+      const response = await axios.get(`${API_BASE}/api/local-analytics/top/view-time?limit=${topLimit}`);
       console.log('📊 נתונים שהתקבלו (top artworks):', response.data);
       // טיפול ב-wrapper של success/data או מערך ישיר
       let artworks = [];
@@ -72,7 +72,7 @@ function AnalyticsDashboard() {
         return viewsB - viewsA;
       });
       setTopArtworks(artworks);
-      setMessage('✅ נתונים נטענו בהצלחה');
+      setMessage('✅ נתונים נטענו בהצלחה מהמערכת המקומית');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       console.error('❌ שגיאה בטעינת יצירות נצפות:', err);
@@ -88,16 +88,17 @@ function AnalyticsDashboard() {
     try {
       setLoading(true);
       setMessage('');
-      let url = `${API_BASE}/api/analytics/view-time`;
+      let url = `${API_BASE}/api/local-analytics/view-time`;
       const params = {};
       if (dateFrom) params.date_from = dateFrom;
       if (dateTo) params.date_to = dateTo;
       
+      console.log('📥 טוען נתוני זמן צפייה מהמערכת המקומית...');
       const response = await axios.get(url, { params });
       // טיפול ב-wrapper של success/data או מערך ישיר
       const data = response.data?.data || (Array.isArray(response.data) ? response.data : []);
       setViewTime(Array.isArray(data) ? data : []);
-      setMessage('✅ נתונים נטענו בהצלחה');
+      setMessage('✅ נתונים נטענו בהצלחה מהמערכת המקומית');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       console.error('❌ שגיאה בטעינת זמן צפייה:', err);
@@ -112,11 +113,12 @@ function AnalyticsDashboard() {
     try {
       setLoading(true);
       setMessage('');
-      const response = await axios.get(`${API_BASE}/api/analytics/shares?platform=${platform}`);
+      console.log('📥 טוען נתוני שיתופים מהמערכת המקומית...');
+      const response = await axios.get(`${API_BASE}/api/local-analytics/shares?platform=${platform}`);
       // טיפול ב-wrapper של success/data
       const data = response.data?.data || response.data;
       setShares(data);
-      setMessage('✅ נתונים נטענו בהצלחה');
+      setMessage('✅ נתונים נטענו בהצלחה מהמערכת המקומית');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       console.error('❌ שגיאה בטעינת שיתופים:', err);
@@ -132,9 +134,10 @@ function AnalyticsDashboard() {
     try {
       setLoading(true);
       setMessage('');
-      const response = await axios.get(`${API_BASE}/api/analytics/artwork/${id}`);
+      console.log('📥 טוען נתוני יצירה מהמערכת המקומית...');
+      const response = await axios.get(`${API_BASE}/api/local-analytics/artwork/${id}`);
       setArtworkStats(response.data);
-      setMessage('✅ נתונים נטענו בהצלחה');
+      setMessage('✅ נתונים נטענו בהצלחה מהמערכת המקומית');
       setTimeout(() => setMessage(''), 3000);
     } catch (err) {
       console.error('שגיאה בטעינת נתוני יצירה:', err);
