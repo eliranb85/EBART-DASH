@@ -46,6 +46,7 @@ const ArtworkSchema = new mongoose.Schema({
   price: Number, // _artwork_price (מספר)
   currency: String, // _artwork_currency (USD/EUR/GBP/JPY, ברירת מחדל: USD)
   saleStatus: String, // _artwork_is_sold (0/1 -> נמכר/זמין למכירה)
+  soldToClientId: { type: mongoose.Schema.Types.ObjectId, ref: 'Client', default: null }, // נמכר ללקוח
   location: String, // _artwork_location
   medium: String, // _artwork_medium (חומר/טכניקה)
   description: String, // _artwork_description (Rich Text Editor)
@@ -72,7 +73,14 @@ const ArtworkSchema = new mongoose.Schema({
   
   // שדות ישנים (לשמירת תאימות)
   notes: String,
-  
+
+  // שדות מעקב פנימי בלבד - לא מסנכרנים לוורדפרס
+  internalLoanToGallery: String,   // השאלה לגלריה
+  internalLoanToExhibition: String, // השאלה לתערוכה
+  internalTrackingDate: Date,      // מעקב: תאריך
+  internalTrackingLocation: String, // מעקב: מיקום
+  internalPhysicalCondition: String // מעקב: מצב פיזי
+
 }, { timestamps: true });
 
 module.exports = mongoose.model('Artwork', ArtworkSchema);

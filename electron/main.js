@@ -88,11 +88,17 @@ app.whenReady().then(async () => {
   } catch (err) {
     console.error('Failed to start server:', err);
     const errMsg = err && err.message ? err.message : String(err);
+    let detail = `שגיאה: ${errMsg}`;
+    if (errMsg.includes('EADDRINUSE') || errMsg.includes('address already in use')) {
+      detail += `\n\nפורט ${PORT} תפוס. נסה:\n• לסגור עותקים אחרים של האפליקציה\n• לסגור טרמינל/שרת שרץ עם node או npm על פורט ${PORT}\n• להפעיל מחדש את המחשב`;
+    } else {
+      detail += '\n\nאפשרויות:\n• וודא ש-MongoDB רץ על המחשב\n• צור קובץ .env בתיקיית השרת עם MONGO_URI';
+    }
     await dialog.showMessageBox({
       type: 'error',
       title: 'eBart Art Management - שגיאה',
       message: 'האפליקציה לא הצליחה להיטען',
-      detail: `שגיאה: ${errMsg}\n\nאפשרויות:\n• וודא ש-MongoDB רץ על המחשב\n• צור קובץ .env בתיקיית השרת עם MONGO_URI`,
+      detail,
       buttons: ['סגור']
     });
     app.quit();

@@ -1668,3 +1668,297 @@ body.dark-mode .sync-status.info {
   font-weight: 700;
   font-size: 1.0625rem;
 }
+
+/* View mode toggle - תצוגת כרטיסים/טבלה */
+.view-mode-toggle {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+.view-mode-toggle .btn {
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* Artworks cards grid - תצוגת כרטיסים ברורה */
+.artworks-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: var(--spacing-6);
+  padding: var(--spacing-4) 0;
+}
+
+.artwork-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: box-shadow var(--transition-smooth), border-color var(--transition-smooth);
+}
+
+.artwork-card:hover {
+  box-shadow: var(--shadow-lg);
+  border-color: var(--crm-primary);
+}
+
+.artwork-card-header {
+  display: flex;
+  gap: var(--spacing-4);
+  padding: var(--spacing-4);
+  background: var(--bg-filter);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.artwork-card-image {
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-hover);
+}
+
+.artwork-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.artwork-card-no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  color: var(--text-muted);
+}
+
+.artwork-card-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.artwork-card-title {
+  margin: 0 0 var(--spacing-1);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.artwork-card-excerpt {
+  margin: 0 0 var(--spacing-2);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.artwork-card-status {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+.artwork-card-body {
+  padding: var(--spacing-4);
+}
+
+.artwork-card-section {
+  margin-bottom: var(--spacing-5);
+}
+
+.artwork-card-section:last-of-type {
+  margin-bottom: 0;
+}
+
+.artwork-card-section-title {
+  margin: 0 0 var(--spacing-3);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding-bottom: var(--spacing-1);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.artwork-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.artwork-card-grid-extended {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
+.artwork-card-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.artwork-card-field.full-width,
+.artwork-card-field-full {
+  grid-column: 1 / -1;
+}
+
+.artwork-card-field label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.artwork-card-field input,
+.artwork-card-field select,
+.artwork-card-field textarea {
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-sm);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.artwork-card-field input:focus,
+.artwork-card-field select:focus,
+.artwork-card-field textarea:focus {
+  outline: none;
+  border-color: var(--crm-primary);
+  box-shadow: 0 0 0 2px var(--accent-focus);
+}
+
+.artwork-card-dimensions {
+  display: flex;
+  gap: var(--spacing-1);
+  align-items: center;
+}
+
+.artwork-card-dimensions input {
+  flex: 1;
+  min-width: 0;
+}
+
+.artwork-card-dimensions span {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.artwork-card-inventory {
+  display: flex;
+  gap: var(--spacing-1);
+}
+
+.artwork-card-inventory input {
+  flex: 1;
+}
+
+.artwork-card-inventory button {
+  padding: var(--spacing-2);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-hover);
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.artwork-card-inventory button:hover {
+  background: var(--border-color);
+}
+
+.artwork-card-readonly {
+  padding: var(--spacing-2) var(--spacing-3);
+  font-size: var(--font-size-sm);
+  background: var(--bg-hover);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+.artwork-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  background: var(--bg-filter);
+  border-top: 1px solid var(--border-color);
+}
+
+.artwork-card-actions .btn {
+  flex: 1;
+  min-width: 100px;
+}
+
+.artwork-card-sync-status {
+  display: flex;
+  align-items: center;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.artwork-card-sync-status.success {
+  color: #059669;
+}
+
+body.dark-mode .artwork-card-sync-status.success {
+  color: #34d399;
+}
+
+.artwork-card-sync-status.warning {
+  color: #d97706;
+}
+
+.artwork-card-sync-status.error {
+  color: #dc2626;
+}
+
+.artwork-card-popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 99999;
+}
+
+.artwork-card-popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  padding: var(--spacing-8);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-2xl);
+  z-index: 100000;
+  text-align: center;
+  border: 2px solid var(--crm-primary);
+}
+
+.artwork-card-popup-icon {
+  font-size: 3rem;
+  margin-bottom: var(--spacing-4);
+}
+
+.artwork-card-popup h3 {
+  margin: 0 0 var(--spacing-2);
+  color: var(--text-primary);
+}
+
+.artwork-card-popup p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 768px) {
+  .artworks-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}

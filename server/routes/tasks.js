@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Task = require('../models/Task');
+const socketService = require('../services/socketService');
 
 // GET all tasks
 router.get('/', async (req, res) => {
@@ -37,6 +38,13 @@ router.post('/', async (req, res) => {
     
     const newTask = new Task(taskData);
     await newTask.save();
+    if (newTask.dueDate && newTask.status !== 'done') {
+      const due = new Date(newTask.dueDate);
+      const in24h = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      if (due <= in24h && due >= new Date()) {
+        socketService.emit('upcomingTask', { title: newTask.title, dueDate: newTask.dueDate });
+      }
+    }
     res.status(201).json(newTask);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -52,6 +60,13 @@ router.put('/:id', async (req, res) => {
       { new: true, runValidators: true }
     );
     if (!task) return res.status(404).json({ error: 'Task not found' });
+    if (task.dueDate && task.status !== 'done' && req.body.dueDate) {
+      const due = new Date(task.dueDate);
+      const in24h = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      if (due <= in24h && due >= new Date()) {
+        socketService.emit('upcomingTask', { title: task.title, dueDate: task.dueDate });
+      }
+    }
     res.json(task);
   } catch (err) {
     res.status(500).json({ error: err.message });

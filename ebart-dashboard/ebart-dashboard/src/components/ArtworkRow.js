@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import AuditLogModal from './AuditLogModal';
+import { useNotifications } from '../contexts/NotificationContext';
+import VersionHistoryModal from './VersionHistoryModal';
 
-function ArtworkRow({ artwork, onDelete, onUpdate, onSuccess }) {
+function ArtworkRow({ artwork, onDelete, onUpdate, onSuccess, onRestored }) {
+  const { settings } = useNotifications();
   // Debug - בדיקה שהפונקציה מקבלת את onSuccess
   useEffect(() => {
     console.log('🎨 ArtworkRow render - onSuccess:', typeof onSuccess, onSuccess ? 'קיים' : 'לא קיים');
@@ -89,7 +91,8 @@ function ArtworkRow({ artwork, onDelete, onUpdate, onSuccess }) {
         quote,
         cta,
         cta2,
-        order
+        order,
+        versioningEnabled: settings.artworkVersioning !== false
       };
       
       console.log('📤 מעדכן MongoDB עם:', updatedData);
@@ -531,7 +534,14 @@ function ArtworkRow({ artwork, onDelete, onUpdate, onSuccess }) {
           </td>
         </tr>
       )}
-      {showAudit && <AuditLogModal artworkId={artwork._id} onClose={() => setShowAudit(false)} />}
+      {showAudit && (
+        <VersionHistoryModal
+          artworkId={artwork._id}
+          currentArtwork={artwork}
+          onClose={() => setShowAudit(false)}
+          onRestored={(restored) => onRestored && onRestored(restored)}
+        />
+      )}
     </>
   );
 }

@@ -104,6 +104,38 @@ export async function updateArtwork(id, data) {
   }
 }
 
+// עדכון מעקב פנימי בלבד - לא משפיע על וורדפרס
+export async function updateArtworkInternal(id, data) {
+  try {
+    const response = await axios.patch(`${API_BASE}/api/artworks/${id}/internal`, data);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בעדכון מעקב פנימי:', err.message);
+    throw err;
+  }
+}
+
+// גרסאות יצירה (ניהול גרסאות)
+export async function getArtworkVersions(artworkId) {
+  try {
+    const response = await axios.get(`${API_BASE}/api/artworks/${artworkId}/versions`);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשליפת גרסאות:', err.message);
+    return [];
+  }
+}
+
+export async function restoreArtworkVersion(artworkId, versionId) {
+  try {
+    const response = await axios.post(`${API_BASE}/api/artworks/${artworkId}/restore/${versionId}`);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשחזור גרסה:', err.message);
+    throw err;
+  }
+}
+
 export async function deleteArtwork(id) {
   try {
     await axios.delete(`${API_BASE}/api/artworks/${id}`);
@@ -185,6 +217,57 @@ export async function addCommentToTask(id, comment) {
     return response.data;
   } catch (err) {
     console.error('שגיאה בהוספת תגובה:', err.message);
+    throw err;
+  }
+}
+
+// Clients API (CRM)
+export async function getClients() {
+  try {
+    const response = await axios.get(`${API_BASE}/api/clients`);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשליפת לקוחות:', err.message);
+    return [];
+  }
+}
+
+export async function getClient(id) {
+  try {
+    const response = await axios.get(`${API_BASE}/api/clients/${id}`);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשליפת לקוח:', err.message);
+    throw err;
+  }
+}
+
+export async function createClient(clientData) {
+  try {
+    const response = await axios.post(`${API_BASE}/api/clients`, clientData);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה ביצירת לקוח:', err.message);
+    throw err;
+  }
+}
+
+export async function updateClient(id, clientData) {
+  try {
+    const response = await axios.put(`${API_BASE}/api/clients/${id}`, clientData);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בעדכון לקוח:', err.message);
+    throw err;
+  }
+}
+
+export async function deleteClient(id) {
+  try {
+    await axios.delete(`${API_BASE}/api/clients/${id}`);
+    return true;
+  } catch (err) {
+    console.error('שגיאה במחיקת לקוח:', err.message);
     throw err;
   }
 }
@@ -429,5 +512,28 @@ export async function checkPasswordStrength(password) {
   } catch (err) {
     console.error('❌ Error checking password strength:', err.message);
     return { strength: 0, strengthLevel: 'חלש', feedback: [] };
+  }
+}
+
+// Backup API - גיבוי יצירות ל-GCS (timeout ארוך - העלאת תמונות יכולה לקחת זמן)
+export async function backupArtworks() {
+  try {
+    const response = await axios.post(`${API_BASE}/api/backup/artworks`, {}, {
+      timeout: 300000 // 5 דקות
+    });
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בגיבוי:', err.message);
+    throw err;
+  }
+}
+
+export async function getBackups(limit = 20) {
+  try {
+    const response = await axios.get(`${API_BASE}/api/backup/artworks`, { params: { limit } });
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה ברשימת גיבויים:', err.message);
+    return { backups: [] };
   }
 }

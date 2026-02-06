@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getFiles, uploadFile, deleteFile, deleteFolder, createFolder, getFileUrl, copyToClipboard, testConnection } from '../services/googleStorageService';
+import { backupArtworks, getBackups } from '../services/api';
 import './GoogleStorage.css';
 
 const GoogleStorage = () => {
@@ -18,11 +19,40 @@ const GoogleStorage = () => {
   const [previewImage, setPreviewImage] = useState(null);
   const [showNewFolderModal, setShowNewFolderModal] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
+  const [backupLoading, setBackupLoading] = useState(false);
+  const [backups, setBackups] = useState([]);
 
   useEffect(() => {
     checkConnection();
     loadFiles(currentPrefix);
   }, [currentPrefix]);
+
+  const loadBackups = async () => {
+    try {
+      const data = await getBackups(10);
+      setBackups(data.backups || []);
+    } catch (_) {}
+  };
+
+  useEffect(() => { loadBackups(); }, []);
+
+  const handleBackup = async () => {
+    try {
+      setBackupLoading(true);
+      setError(null);
+      const result = await backupArtworks();
+      const msg = result.imagesUploaded != null
+        ? `גיבוי הושלם: ${result.count} יצירות, ${result.imagesUploaded} תמונות → backups/artworks/`
+        : `גיבוי הושלם: ${result.count} יצירות נשמרו ל-backups/artworks/`;
+      setSuccess(msg);
+      loadBackups();
+      setTimeout(() => setSuccess(null), 5000);
+    } catch (err) {
+      setError('שגיאה בגיבוי: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setBackupLoading(false);
+    }
+  };
 
   const checkConnection = async () => {
     try {
@@ -226,7 +256,31 @@ const GoogleStorage = () => {
             {connectionStatus.message}
           </div>
         )}
+
+        <div className="backup-section">
+          <button
+            className="btn btn-primary"
+            onClick={handleBackup}
+            disabled={backupLoading || connectionStatus?.status === 'error'}
+          >
+            {backupLoading ? '⏳ מסנכרן...' : '📦 גיבוי יצירות ל-GCS'}
+          </button>
+          <span className="backup-hint">גיבוי אוטומטי כל יום בשעה 02:00</span>
+        </div>
       </div>
+
+      {backups.length > 0 && (
+        <div className="backup-list card">
+          <h4>גיבויים אחרונים</h4>
+          <ul>
+            {backups.slice(0, 5).map((b, i) => (
+              <li key={i}>
+                {b.filename?.replace('backups/artworks/', '') || b.date} {b.size ? `(${Math.round(b.size / 1024)} KB)` : ''}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {error && (
         <div className="alert alert-error">

@@ -149,8 +149,19 @@ const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose');
 const Artwork = require('../models/Artwork');
+const ArtworkVersion = require('../models/ArtworkVersion');
 const AuditLog = require('../models/AuditLog');
+const Client = require('../models/Client');
 const XLSX = require('xlsx');
+const socketService = require('../services/socketService');
+
+/** יוצר snapshot של יצירה (לפני שינוי) */
+function createArtworkSnapshot(artwork) {
+  const doc = artwork.toObject ? artwork.toObject() : { ...artwork };
+  delete doc._id;
+  delete doc.__v;
+  return doc;
+}
 
 // GET all artworks
 router.get('/', async (req, res) => {
@@ -255,6 +266,7 @@ router.post('/', async (req, res) => {
     
     await newArtwork.save();
     console.log('✅ Artwork saved with ID:', newArtwork._id, 'wpId:', newArtwork.wpId);
+    socketService.emit('newArtwork', { title: newArtwork.title, id: newArtwork._id });
     res.status(201).json(newArtwork);
   } catch (err) {
     console.error('❌ Error creating artwork:', err);
@@ -268,7 +280,7 @@ router.post('/', async (req, res) => {
   }
 });
 
-// UPDATE artwork with audit logging
+// UPDATE artwork with audit logging + version snapshot
 router.put('/:id', async (req, res) => {
   try {
     const { id } = req.params;
@@ -276,10 +288,33 @@ router.put('/:id', async (req, res) => {
     const artwork = await Artwork.findById(id);
     if (!artwork) return res.status(404).json({ error: 'Artwork not found' });
 
-    const changedFields = Object.keys(updatedFields).filter(key => artwork[key] !== updatedFields[key]);
+    const changedFields = Object.keys(updatedFields).filter(key => {
+      const oldVal = artwork[key];
+      const newVal = updatedFields[key];
+      if (oldVal === newVal) return false;
+      if (oldVal == null && newVal == null) return false;
+      return JSON.stringify(oldVal) !== JSON.stringify(newVal);
+    });
 
+    // שמירת Snapshot אוטומטי לפני כל שינוי (אם מופעל בהגדרות)
+    if (changedFields.length > 0 && req.body.versioningEnabled !== false) {
+      const versionCount = await ArtworkVersion.countDocuments({ artworkId: artwork._id });
+      await ArtworkVersion.create({
+        artworkId: artwork._id,
+        snapshot: createArtworkSnapshot(artwork),
+        versionNumber: versionCount + 1,
+        updatedBy: req.body.updatedBy || 'system'
+      });
+    }
+
+    delete updatedFields.versioningEnabled;
     Object.assign(artwork, updatedFields);
     await artwork.save();
+
+    if (updatedFields.soldToClientId && artwork.soldToClientId) {
+      const client = await Client.findById(artwork.soldToClientId).select('name').lean();
+      socketService.emit('clientLinked', { artworkTitle: artwork.title, clientName: client?.name || 'לקוח' });
+    }
 
     if (changedFields.length > 0) {
       await AuditLog.create({
@@ -289,6 +324,95 @@ router.put('/:id', async (req, res) => {
       });
     }
 
+    res.json(artwork);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET גרסאות יצירה (להשוואה ושחזור)
+router.get('/:id/versions', async (req, res) => {
+  try {
+    const versions = await ArtworkVersion.find({ artworkId: req.params.id })
+      .sort({ createdAt: -1 })
+      .lean();
+    res.json(versions);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST שחזר לגרסה זו
+router.post('/:id/restore/:versionId', async (req, res) => {
+  try {
+    const { id, versionId } = req.params;
+    const version = await ArtworkVersion.findById(versionId);
+    if (!version || version.artworkId.toString() !== id) {
+      return res.status(404).json({ error: 'גרסה לא נמצאה' });
+    }
+
+    const artwork = await Artwork.findById(id);
+    if (!artwork) return res.status(404).json({ error: 'Artwork not found' });
+
+    const snapshot = version.snapshot;
+    // מעדכן את היצירה מתוך ה-snapshot (מחזיר למצב הקודם)
+    const restoreFields = {
+      title: snapshot.title,
+      content: snapshot.content,
+      excerpt: snapshot.excerpt,
+      status: snapshot.status,
+      imageUrl: snapshot.imageUrl,
+      price: snapshot.price,
+      priceIls: snapshot.priceIls,
+      saleStatus: snapshot.saleStatus,
+      year: snapshot.year,
+      height: snapshot.height,
+      width: snapshot.width,
+      unit: snapshot.unit,
+      currency: snapshot.currency,
+      inventory: snapshot.inventory,
+      location: snapshot.location,
+      artistName: snapshot.artistName,
+      medium: snapshot.medium,
+      description: snapshot.description,
+      quote: snapshot.quote,
+      cta: snapshot.cta,
+      cta2: snapshot.cta2,
+      order: snapshot.order,
+      notes: snapshot.notes,
+      altText: snapshot.altText
+    };
+
+    Object.assign(artwork, restoreFields);
+    await artwork.save();
+
+    res.json(artwork);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PATCH עדכון מעקב פנימי בלבד - לא משפיע על וורדפרס
+const INTERNAL_FIELDS = [
+  'internalLoanToGallery',
+  'internalLoanToExhibition',
+  'internalTrackingDate',
+  'internalTrackingLocation',
+  'internalPhysicalCondition'
+];
+router.patch('/:id/internal', async (req, res) => {
+  try {
+    const artwork = await Artwork.findById(req.params.id);
+    if (!artwork) return res.status(404).json({ error: 'Artwork not found' });
+
+    const updates = {};
+    for (const key of INTERNAL_FIELDS) {
+      if (req.body[key] !== undefined) {
+        updates[key] = req.body[key];
+      }
+    }
+    Object.assign(artwork, updates);
+    await artwork.save();
     res.json(artwork);
   } catch (err) {
     res.status(500).json({ error: err.message });

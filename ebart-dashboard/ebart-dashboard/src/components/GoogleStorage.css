@@ -54,6 +54,39 @@
   border: 1px solid #f5c6cb;
 }
 
+.backup-section {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.backup-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted, #676879);
+}
+
+.backup-list {
+  margin-bottom: 1.5rem;
+}
+
+.backup-list h4 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+}
+
+.backup-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.backup-list li {
+  padding: 0.25rem 0;
+  color: var(--text-secondary, #676879);
+}
+
 /* הודעות */
 .alert {
   padding: 1rem 1.25rem;

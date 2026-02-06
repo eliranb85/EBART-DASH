@@ -3,6 +3,7 @@ const router = express.Router();
 const syncArtworks = require('../controllers/syncController');
 const getJWTToken = require('../utils/getJWTToken');
 const { getValidToken } = require('../utils/tokenManager');
+const socketService = require('../services/socketService');
 
 // בדיקה שהנתיב עובד
 router.get('/sync-from-wp', (req, res) => {
@@ -29,7 +30,8 @@ router.post('/sync-from-wp', async (req, res) => {
 
     console.log('🔄 Starting sync from WordPress...');
     const result = await syncArtworks(token);
-    
+    socketService.emit('syncComplete', result);
+
     res.json({
       success: true,
       message: `Sync completed: ${result.synced} artworks processed`,

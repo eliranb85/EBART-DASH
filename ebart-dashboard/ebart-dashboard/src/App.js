@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { getArtworks, updateArtwork, deleteArtwork, syncFromWordPress } from './services/api';
+import React, { useEffect, useState, useCallback } from 'react';
+import { getArtworks, updateArtwork, deleteArtwork, syncFromWordPress, getTasks } from './services/api';
 import ArtworkRow from './components/ArtworkRow';
+import ArtworkCard from './components/ArtworkCard';
 import Analytics from './components/Analytics';
 import SaleStatusChart from './components/SaleStatusChart';
 import NewArtworkForm from './components/NewArtworkForm';
@@ -24,7 +25,11 @@ import WebScraper from './components/WebScraper';
 import GoogleStorage from './components/GoogleStorage';
 import UsefulLinks from './components/UsefulLinks';
 import CRMSidebar from './components/CRMSidebar';
+import ClientsManager from './components/ClientsManager';
+import InternalTrackingTable from './components/InternalTrackingTable';
+import Settings from './components/Settings';
 import DarkModeToggle from './components/DarkModeToggle';
+import { useNotifications } from './contexts/NotificationContext';
 import './App.css';
 import './components/SharedStyles.css';
 
@@ -46,6 +51,8 @@ function App() {
   const [sortBy, setSortBy] = useState('date');
   const [sortOrder, setSortOrder] = useState('desc');
   const [successMessage, setSuccessMessage] = useState(null);
+  const [artworksViewMode, setArtworksViewMode] = useState('cards'); // 'table' | 'cards' - cards ברירת מחדל לראייה ברורה
+  const { notifySyncComplete, notifyNewArtwork, notifyUpcomingTask } = useNotifications();
 
   useEffect(() => {
     async function fetchData() {
@@ -76,6 +83,39 @@ function App() {
     }
     fetchData();
   }, []);
+
+  // בדיקת משימות קרובות להתראות (כל 5 דקות)
+  useEffect(() => {
+    const checkUpcomingTasks = async () => {
+      try {
+        const tasks = await getTasks();
+        const now = new Date();
+        const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+        const notifiedKey = 'ebart_notified_tasks';
+        let notified = {};
+        try {
+          notified = JSON.parse(sessionStorage.getItem(notifiedKey) || '{}');
+        } catch (_) {}
+
+        const upcoming = tasks.filter(t =>
+          t.dueDate && t.status !== 'done' && new Date(t.dueDate) <= in24h && new Date(t.dueDate) >= now
+        );
+
+        upcoming.forEach(task => {
+          const key = `${task._id}_${new Date(task.dueDate).toDateString()}`;
+          if (!notified[key]) {
+            notifyUpcomingTask(task.title, task.dueDate);
+            notified[key] = true;
+          }
+        });
+        sessionStorage.setItem(notifiedKey, JSON.stringify(notified));
+      } catch (_) {}
+    };
+
+    checkUpcomingTasks();
+    const interval = setInterval(checkUpcomingTasks, 5 * 60 * 1000);
+    return () => clearInterval(interval);
+  }, [notifyUpcomingTask]);
 
   useEffect(() => {
     let filtered = [...artworks];
@@ -180,6 +220,9 @@ function App() {
         setArtworks(prev =>
           prev.map(art => (art._id === id ? { ...art, ...updatedData } : art))
         );
+        setFilteredArtworks(prev =>
+          prev.map(art => (art._id === id ? { ...art, ...updatedData } : art))
+        );
         return true;
       }
       return false;
@@ -189,9 +232,17 @@ function App() {
     }
   };
 
+  const handleArtworkRestored = (restored) => {
+    if (!restored || !restored._id) return;
+    setArtworks(prev => prev.map(art => art._id === restored._id ? restored : art));
+    setFilteredArtworks(prev => prev.map(art => art._id === restored._id ? restored : art));
+    showSuccessNotification('הגרסה שוחזרה בהצלחה!');
+  };
+
   const pageTitles = {
     dashboard: 'דף בית',
     artworks: 'יצירות',
+    'internal-tracking': 'מעקב פנימי',
     new: 'יצירה חדשה',
     sync: 'סנכרון מוורדפרס',
     categories: 'קטגוריות',
@@ -204,13 +255,15 @@ function App() {
     'image-generator': 'Image Generator',
     'image-analyzer': 'Image Analyzer',
     instagram: 'אינסטגרם',
+    clients: 'לקוחות / אספנים',
     passwords: 'ניהול ססמאות',
     'artwork-analyzer': 'ניתוח והערכת מחיר',
     'museum-search': 'חיפוש במוזיאונים',
     'gallery-locations': 'מיקומי גלריות',
     'web-scraper': 'Web Scraping',
     'google-storage': 'אחסון בענן',
-    'useful-links': 'לינקים שימושיים'
+    'useful-links': 'לינקים שימושיים',
+    settings: 'הגדרות'
   };
   const currentPageTitle = pageTitles[activeTab] || activeTab;
 
@@ -247,6 +300,7 @@ function App() {
     try {
       const result = await syncFromWordPress();
       setSyncStatus(`✅ סנכרון הושלם: ${result.synced} יצירות, ${result.inserted} חדשות, ${result.updated} עודכנו`);
+      notifySyncComplete(result);
       
       // רענון רשימת היצירות אחרי הסנכרון
       const data = await getArtworks();
@@ -486,6 +540,22 @@ function App() {
               </div>
 
               <div className="filter-actions">
+                <div className="view-mode-toggle">
+                  <button
+                    className={`btn ${artworksViewMode === 'cards' ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setArtworksViewMode('cards')}
+                    title="תצוגת כרטיסים - כל הנתונים בצורה ברורה"
+                  >
+                    📋 כרטיסים
+                  </button>
+                  <button
+                    className={`btn ${artworksViewMode === 'table' ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setArtworksViewMode('table')}
+                    title="תצוגת טבלה"
+                  >
+                    📊 טבלה
+                  </button>
+                </div>
                 <button 
                   className="btn btn-secondary"
                   onClick={() => {
@@ -513,6 +583,19 @@ function App() {
                 <div className="empty-state-icon">🖼️</div>
                 <div className="empty-state-text">אין יצירות להצגה</div>
                 <div className="empty-state-subtext">נסה לשנות את הפילטר או להוסיף יצירה חדשה</div>
+              </div>
+            ) : artworksViewMode === 'cards' ? (
+              <div className="artworks-cards-grid">
+                {filteredArtworks.map(art => (
+                  <ArtworkCard
+                    key={art._id}
+                    artwork={art}
+                    onDelete={handleDelete}
+                    onUpdate={handleUpdate}
+                    onSuccess={showSuccessNotification}
+                    onRestored={handleArtworkRestored}
+                  />
+                ))}
               </div>
             ) : (
               <div className="table-wrapper">
@@ -611,22 +694,38 @@ function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredArtworks.map(art => {
-                      console.log('🎨 רינדור ArtworkRow עבור:', art.title, 'onSuccess:', typeof showSuccessNotification);
-                      return (
-                        <ArtworkRow 
-                          key={art._id} 
-                          artwork={art} 
-                          onDelete={handleDelete} 
-                          onUpdate={handleUpdate}
-                          onSuccess={showSuccessNotification}
-                        />
-                      );
-                    })}
+                    {filteredArtworks.map(art => (
+                      <ArtworkRow 
+                        key={art._id} 
+                        artwork={art} 
+                        onDelete={handleDelete} 
+                        onUpdate={handleUpdate}
+                        onSuccess={showSuccessNotification}
+                        onRestored={handleArtworkRestored}
+                      />
+                    ))}
                   </tbody>
                 </table>
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Internal Tracking Tab */}
+        <div className={`tab-panel ${activeTab === 'internal-tracking' ? 'active' : ''}`}>
+          <div className="card">
+            <div className="card-header">
+              <h2 className="card-title">📋 מעקב פנימי ליצירות</h2>
+            </div>
+            <div style={{ padding: '1.5rem' }}>
+              <InternalTrackingTable
+                artworks={artworks}
+                onArtworksUpdate={(next) => {
+                  setArtworks(next);
+                  setFilteredArtworks(next);
+                }}
+              />
+            </div>
           </div>
         </div>
 
@@ -638,6 +737,8 @@ function App() {
             </div>
             <NewArtworkForm onCreated={art => {
               setArtworks(prev => [art, ...prev]);
+              setFilteredArtworks(prev => [art, ...prev]);
+              notifyNewArtwork(art.title);
               setActiveTab('artworks');
             }} />
           </div>
@@ -694,6 +795,11 @@ function App() {
         {/* Categories Tab */}
         <div className={`tab-panel ${activeTab === 'categories' ? 'active' : ''}`}>
           <CategoriesManager />
+        </div>
+
+        {/* Clients Tab (CRM) */}
+        <div className={`tab-panel ${activeTab === 'clients' ? 'active' : ''}`}>
+          <ClientsManager />
         </div>
 
         {/* Analytics Tab */}
@@ -788,6 +894,11 @@ function App() {
         {/* Useful Links Tab */}
         <div className={`tab-panel ${activeTab === 'useful-links' ? 'active' : ''}`}>
           <UsefulLinks />
+        </div>
+
+        {/* Settings Tab */}
+        <div className={`tab-panel ${activeTab === 'settings' ? 'active' : ''}`}>
+          <Settings />
         </div>
       </div>
         </main>

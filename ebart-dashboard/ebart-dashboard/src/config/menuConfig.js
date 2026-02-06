@@ -17,6 +17,7 @@ export const getMenuCategories = (artworksCount = 0) => [
     icon: '🖼️',
     items: [
       { id: 'artworks', label: `יצירות (${artworksCount})`, icon: '🖼️' },
+      { id: 'internal-tracking', label: 'מעקב פנימי', icon: '📋' },
       { id: 'new', label: 'יצירה חדשה', icon: '➕' },
       { id: 'categories', label: 'קטגוריות', icon: '📁' },
       { id: 'sync', label: 'סנכרון', icon: '🔄' },
@@ -39,6 +40,7 @@ export const getMenuCategories = (artworksCount = 0) => [
     label: 'ארגון',
     icon: '📋',
     items: [
+      { id: 'clients', label: 'לקוחות / אספנים', icon: '👥' },
       { id: 'tasks', label: 'משימות', icon: '📋' },
       { id: 'calendar', label: 'לוח שנה', icon: '📅' }
     ]
@@ -69,6 +71,14 @@ export const getMenuCategories = (artworksCount = 0) => [
     icon: '🔐',
     items: [
       { id: 'passwords', label: 'ניהול ססמאות', icon: '🔐' }
+    ]
+  },
+  {
+    id: 'settings',
+    label: 'הגדרות',
+    icon: '⚙️',
+    items: [
+      { id: 'settings', label: 'הגדרות מערכת', icon: '⚙️' }
     ]
   },
   {

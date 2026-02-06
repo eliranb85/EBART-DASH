@@ -1,7 +1,11 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import 'react-toastify/dist/ReactToastify.css';
+import ToastWrapper from './components/ToastWrapper';
+import SocketNotifications from './components/SocketNotifications';
 import App from './App';
 import { DarkModeProvider } from './contexts/DarkModeContext';
+import { NotificationProvider } from './contexts/NotificationContext';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Register error handlers early - before any other code runs
@@ -77,7 +81,11 @@ try {
     <React.StrictMode>
       <ErrorBoundary>
         <DarkModeProvider>
-          <App />
+          <NotificationProvider>
+            <App />
+            <SocketNotifications />
+            <ToastWrapper />
+          </NotificationProvider>
         </DarkModeProvider>
       </ErrorBoundary>
     </React.StrictMode>

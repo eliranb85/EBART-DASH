@@ -1,7 +1,12 @@
+const http = require('http');
 const express = require('express');
+const { Server } = require('socket.io');
 const mongoose = require('mongoose');
 const cors = require('cors');
 const path = require('path');
+const cron = require('node-cron');
+const socketService = require('./services/socketService');
+const { backupArtworksToGCS } = require('./services/artworksBackupService');
 
 // טעינת .env - ודא שהקובץ נמצא בתיקיית server
 const envPath = path.join(__dirname, '.env');
@@ -21,7 +26,39 @@ console.log('  OPENAI_API_KEY:', process.env.OPENAI_API_KEY ? 'SET' : 'NOT SET')
 console.log('  artCollectionApi:', process.env.artCollectionApi ? 'SET' : 'NOT SET');
 
 const app = express();
+const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
+
+// Socket.io - התראות בזמן אמת
+const corsOriginsSocket = ['http://localhost:3000', 'http://localhost:3001', 'http://127.0.0.1:3000', 'http://127.0.0.1:5000', 'https://ebartocp.com', 'http://ebartocp.com'];
+const io = new Server(server, { cors: { origin: corsOriginsSocket } });
+socketService.setIO(io);
+io.on('connection', (socket) => {
+  console.log('📡 Client connected to Socket.io:', socket.id);
+  socket.on('disconnect', () => console.log('📡 Client disconnected:', socket.id));
+});
+
+// בדיקת משימות קרובות כל 5 דקות - התראה בזמן אמת (מונע כפילויות - פעם בשעה למשימה)
+const Task = require('./models/Task');
+const upcomingTaskEmitted = new Map();
+setInterval(async () => {
+  try {
+    const tasks = await Task.find({ status: { $ne: 'done' }, dueDate: { $ne: null } }).lean();
+    const now = new Date();
+    const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+    const oneHourAgo = Date.now() - 60 * 60 * 1000;
+    tasks.forEach(t => {
+      const due = new Date(t.dueDate);
+      if (due <= in24h && due >= now) {
+        const last = upcomingTaskEmitted.get(t._id.toString());
+        if (!last || last < oneHourAgo) {
+          socketService.emit('upcomingTask', { title: t.title, dueDate: t.dueDate });
+          upcomingTaskEmitted.set(t._id.toString(), Date.now());
+        }
+      }
+    });
+  } catch (_) {}
+}, 5 * 60 * 1000);
 
 // CORS configuration - allow requests from React app, Electron, and WordPress site
 const corsOrigins = [
@@ -36,7 +73,7 @@ const corsOrigins = [
 app.use(cors({
   origin: corsOrigins,
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 // הגדלת מגבלת גודל הבקשה עבור העלאת תמונות (50MB)
@@ -65,6 +102,7 @@ const localAnalyticsRoute = require('./routes/local-analytics'); // 🆕 Analyti
 console.log('✅ Local Analytics route loaded:', typeof localAnalyticsRoute);
 const tasksRoute = require('./routes/tasks');
 const eventsRoute = require('./routes/events');
+const clientsRoute = require('./routes/clients');
 let passwordsRoute;
 try {
   // בדיקה שהמודל Password נטען נכון לפני טעינת ה-route
@@ -142,6 +180,8 @@ app.use('/api/analytics', analyticsRoute); // 🆕 ניתוב לנתוני Analy
 app.use('/api/local-analytics', localAnalyticsRoute); // 🆕 ניתוב לנתוני Analytics מקומיים
 app.use('/api/tasks', tasksRoute); // 🆕 ניתוב לניהול משימות
 app.use('/api/events', eventsRoute); // 🆕 ניתוב לניהול אירועים ולוח שנה
+app.use('/api/clients', clientsRoute); // 🆕 ניתוב לניהול לקוחות/אספנים
+app.use('/api/backup', require('./routes/backup')); // 🆕 גיבוי יצירות ל-GCS
 if (passwordsRoute) {
   app.use('/api/passwords', passwordsRoute); // 🔐 ניתוב מאובטח לניהול ססמאות
   console.log('✅ Passwords route registered at /api/passwords');
@@ -284,7 +324,7 @@ console.log('  - /api/local-analytics/history (GET) - היסטוריה');
 
 // ✅ הרצת השרת - רק כאשר מריצים את הקובץ ישירות (לא כאשר נטען מ-Electron)
 function startServer() {
-  return app.listen(PORT, () => {
+  return server.listen(PORT, () => {
     console.log(`🚀 Server is running on http://localhost:${PORT}`);
     console.log('\n📋 Available API Endpoints:');
     console.log('  GET    /api/categories - Get all categories');
@@ -320,6 +360,20 @@ function startServer() {
       console.error('\n❌ WARNING: Password routes are NOT registered!');
       console.error('   Password management will not work until this is fixed.');
     }
+    console.log('\n📡 Socket.io is ready for real-time notifications');
+
+    // גיבוי אוטומטי יצירות ל-GCS - כל יום בשעה 02:00
+    cron.schedule('0 2 * * *', async () => {
+      console.log('🔄 מריץ גיבוי אוטומטי של יצירות ל-GCS...');
+      const result = await backupArtworksToGCS();
+      if (result.success) {
+        console.log(`✅ גיבוי אוטומטי הושלם: ${result.filename} (${result.count} יצירות)`);
+        socketService.emit('backupComplete', result);
+      } else {
+        console.error('❌ גיבוי אוטומטי נכשל:', result.error);
+      }
+    }, { timezone: 'Asia/Jerusalem' });
+    console.log('📦 גיבוי אוטומטי מתוזמן: כל יום בשעה 02:00 (Asia/Jerusalem)');
   });
 }
 
@@ -328,7 +382,7 @@ if (require.main === module) {
   startServer();
 }
 
-module.exports = { app, startServer };
+module.exports = { app, server, startServer };
 
 // ✅ Error handling middleware - handle all errors
 app.use((err, req, res, next) => {
