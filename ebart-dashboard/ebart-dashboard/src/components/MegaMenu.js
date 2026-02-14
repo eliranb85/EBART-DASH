@@ -16,7 +16,8 @@ const MegaMenu = ({ activeTab, setActiveTab, artworksCount = 0 }) => {
       ariaLabel: 'תפריט ראשי',
       icon: '🏠',
       tabs: [
-        { id: 'dashboard'}
+        { id: 'dashboard', label: 'דף בית', icon: '🏠' },
+        { id: 'page-content', label: 'תוכן דף באתר', icon: '🌐' }
       ]
     },
     {

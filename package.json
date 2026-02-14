@@ -1,6 +1,6 @@
 {
   "name": "ebart-management",
-  "version": "1.0.3",
+  "version": "1.0.6",
   "description": "eBart Art Management - Desktop App",
   "main": "electron/main.js",
   "author": "eBart",
@@ -34,7 +34,7 @@
       {
         "from": "server",
         "to": "server",
-        "filter": ["**/*", "!keys/**", "!.env", "!.env.*"]
+        "filter": ["**/*", "!.env", "!.env.*"]
       },
       {
         "from": "ebart-dashboard/ebart-dashboard/build",

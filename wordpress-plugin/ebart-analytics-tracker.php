@@ -15,7 +15,7 @@ if (!defined('ABSPATH')) {
 class EBArt_Analytics_Tracker {
     
     // ✅ Cloudflare Tunnel URL
-    private $api_url = 'https://illinois-counters-matthew-doctor.trycloudflare.com/api/local-analytics';
+    private $api_url = 'https://volvo-stages-wrestling-animation.trycloudflare.com/api/local-analytics';
     
     // ברירות מחדל לזמני שליחה (בשניות)
     private $default_artwork_delay = 60; // דקה

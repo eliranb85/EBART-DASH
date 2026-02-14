@@ -24,6 +24,7 @@ import GalleryLocations from './components/GalleryLocations';
 import WebScraper from './components/WebScraper';
 import GoogleStorage from './components/GoogleStorage';
 import UsefulLinks from './components/UsefulLinks';
+import PageContentManager from './components/PageContentManager';
 import CRMSidebar from './components/CRMSidebar';
 import ClientsManager from './components/ClientsManager';
 import InternalTrackingTable from './components/InternalTrackingTable';
@@ -263,6 +264,7 @@ function App() {
     'web-scraper': 'Web Scraping',
     'google-storage': 'אחסון בענן',
     'useful-links': 'לינקים שימושיים',
+    'page-content': 'תוכן דף באתר',
     settings: 'הגדרות'
   };
   const currentPageTitle = pageTitles[activeTab] || activeTab;
@@ -390,6 +392,11 @@ function App() {
         <header className="crm-page-header">
 
         </header>
+        {/* Page Content (Website) Tab */}
+        <div className={`tab-panel ${activeTab === 'page-content' ? 'active' : ''}`}>
+          <PageContentManager />
+        </div>
+
         {/* Dashboard Tab - דף בית */}
         <div className={`tab-panel ${activeTab === 'dashboard' ? 'active' : ''}`}>
           <section className="home-page" aria-label="דף בית">

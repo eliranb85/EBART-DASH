@@ -8,7 +8,8 @@ export const getMenuCategories = (artworksCount = 0) => [
     label: 'ראשי',
     icon: '📊',
     items: [
-      { id: 'dashboard', label: 'דף בית', icon: '🏠' }
+      { id: 'dashboard', label: 'דף בית', icon: '🏠' },
+      { id: 'page-content', label: 'תוכן דף באתר', icon: '🌐' }
     ]
   },
   {

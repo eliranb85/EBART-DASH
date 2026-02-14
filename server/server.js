@@ -179,6 +179,7 @@ app.use('/api/categories', categoriesRoute); // 🆕 ניתוב לניהול ק�
 app.use('/api/analytics', analyticsRoute); // 🆕 ניתוב לנתוני Analytics
 app.use('/api/local-analytics', localAnalyticsRoute); // 🆕 ניתוב לנתוני Analytics מקומיים
 app.use('/api/tasks', tasksRoute); // 🆕 ניתוב לניהול משימות
+app.use('/api/page-content', require('./routes/page-content')); // תוכן דף באתר
 app.use('/api/events', eventsRoute); // 🆕 ניתוב לניהול אירועים ולוח שנה
 app.use('/api/clients', clientsRoute); // 🆕 ניתוב לניהול לקוחות/אספנים
 app.use('/api/backup', require('./routes/backup')); // 🆕 גיבוי יצירות ל-GCS

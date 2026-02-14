@@ -537,3 +537,35 @@ export async function getBackups(limit = 20) {
     return { backups: [] };
   }
 }
+
+// תוכן דף באתר – כותרת, טקסט, תמונה, כפתור
+export async function getPageContents() {
+  try {
+    const response = await axios.get(`${API_BASE}/api/page-content`);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשליפת תוכן דפים:', err.message);
+    return [];
+  }
+}
+
+export async function getPageContent(pageId) {
+  try {
+    const response = await axios.get(`${API_BASE}/api/page-content/${encodeURIComponent(pageId)}`);
+    return response.data;
+  } catch (err) {
+    if (err.response?.status === 404) return null;
+    console.error('שגיאה בשליפת תוכן דף:', err.message);
+    return null;
+  }
+}
+
+export async function updatePageContent(pageId, data) {
+  try {
+    const response = await axios.put(`${API_BASE}/api/page-content/${encodeURIComponent(pageId)}`, data);
+    return response.data;
+  } catch (err) {
+    console.error('שגיאה בשמירת תוכן דף:', err.message);
+    throw err;
+  }
+}
